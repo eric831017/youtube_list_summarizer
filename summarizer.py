@@ -2,7 +2,8 @@ import json
 import logging
 import subprocess
 
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 
 import config
 
@@ -57,12 +58,12 @@ def summarize(video, transcript: str) -> dict:
 
 
 def _gemini_summarize(video_url: str) -> dict:
-    genai.configure(api_key=config.GEMINI_API_KEY)
-    model = genai.GenerativeModel(config.GEMINI_MODEL)
+    client = genai.Client(api_key=config.GEMINI_API_KEY)
     try:
-        response = model.generate_content(
-            [GEMINI_URL_PROMPT, video_url],
-            generation_config=genai.GenerationConfig(temperature=0.3),
+        response = client.models.generate_content(
+            model=config.GEMINI_MODEL,
+            contents=[GEMINI_URL_PROMPT, video_url],
+            config=types.GenerateContentConfig(temperature=0.3),
         )
         text = response.text.strip()
         return _parse_json(text)
